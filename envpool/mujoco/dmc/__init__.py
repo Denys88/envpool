@@ -78,6 +78,12 @@ from envpool.mujoco.mujoco_dmc_envpool import (
     _DmcReacherEnvSpec,
     _DmcReacherPixelEnvPool,
     _DmcReacherPixelEnvSpec,
+    _DmcAntSoccerEnvPool,
+    _DmcAntSoccerEnvSpec,
+    _DmcBoxheadSoccerEnvPool,
+    _DmcBoxheadSoccerEnvSpec,
+    _DmcHumanoidSoccerEnvPool,
+    _DmcHumanoidSoccerEnvSpec,
     _DmcStackerEnvPool,
     _DmcStackerEnvSpec,
     _DmcStackerPixelEnvPool,
@@ -255,6 +261,21 @@ from envpool.python.api import py_env
     DmcReacherPixelGymnasiumEnvPool,
 ) = py_env(_DmcReacherPixelEnvSpec, _DmcReacherPixelEnvPool)
 (
+    DmcBoxheadSoccerEnvSpec,
+    DmcBoxheadSoccerDMEnvPool,
+    DmcBoxheadSoccerGymnasiumEnvPool,
+) = py_env(_DmcBoxheadSoccerEnvSpec, _DmcBoxheadSoccerEnvPool)
+(
+    DmcAntSoccerEnvSpec,
+    DmcAntSoccerDMEnvPool,
+    DmcAntSoccerGymnasiumEnvPool,
+) = py_env(_DmcAntSoccerEnvSpec, _DmcAntSoccerEnvPool)
+(
+    DmcHumanoidSoccerEnvSpec,
+    DmcHumanoidSoccerDMEnvPool,
+    DmcHumanoidSoccerGymnasiumEnvPool,
+) = py_env(_DmcHumanoidSoccerEnvSpec, _DmcHumanoidSoccerEnvPool)
+(
     DmcStackerEnvSpec,
     DmcStackerDMEnvPool,
     DmcStackerGymnasiumEnvPool,
@@ -364,6 +385,15 @@ __all__ = [
     "DmcReacherPixelEnvSpec",
     "DmcReacherPixelDMEnvPool",
     "DmcReacherPixelGymnasiumEnvPool",
+    "DmcBoxheadSoccerEnvSpec",
+    "DmcBoxheadSoccerDMEnvPool",
+    "DmcBoxheadSoccerGymnasiumEnvPool",
+    "DmcAntSoccerEnvSpec",
+    "DmcAntSoccerDMEnvPool",
+    "DmcAntSoccerGymnasiumEnvPool",
+    "DmcHumanoidSoccerEnvSpec",
+    "DmcHumanoidSoccerDMEnvPool",
+    "DmcHumanoidSoccerGymnasiumEnvPool",
     "DmcSwimmerEnvSpec",
     "DmcSwimmerDMEnvPool",
     "DmcSwimmerGymnasiumEnvPool",

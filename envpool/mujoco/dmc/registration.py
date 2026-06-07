@@ -85,3 +85,24 @@ for domain, task, max_episode_steps in dmc_mujoco_envs:
         max_episode_steps=max_episode_steps,
         base_path=_DMC_BASE_PATH,
     )
+
+# dm_control locomotion soccer (multi-agent). Each env is one match with
+# 2 * team_size BoxHead players. time_limit 45s / control 0.025s -> 1800 steps.
+dmc_soccer_envs = [
+    ("boxhead", 1),
+    ("ant", 1),
+    ("humanoid", 1),
+]
+for walker, team_size in dmc_soccer_envs:
+    walker_name = walker[:1].upper() + walker[1:]
+    register(
+        task_id=f"{walker_name}Soccer-v1",
+        import_path="envpool.mujoco.dmc",
+        spec_cls=f"Dmc{walker_name}SoccerEnvSpec",
+        dm_cls=f"Dmc{walker_name}SoccerDMEnvPool",
+        gymnasium_cls=f"Dmc{walker_name}SoccerGymnasiumEnvPool",
+        task_name="soccer",
+        team_size=team_size,
+        max_episode_steps=1800,
+        base_path=_DMC_BASE_PATH,
+    )
