@@ -142,7 +142,22 @@ void MujocoEnv::ControlStep(const mjtNum* action) {
   PhysicsStep(n_sub_steps_, action);
   TaskAfterStep();
   reward_ = TaskGetReward();
-  if (++elapsed_step_ >= max_episode_steps_) {
+  // mirror dm_control's PhysicsError handling: if the simulation diverged
+  // (bad qacc/qpos warnings), terminate the episode instead of propagating
+  // NaN observations.
+  bool diverged = false;
+  for (int w : {mjWARN_BADQACC, mjWARN_BADQPOS, mjWARN_BADQVEL,
+                mjWARN_BADCTRL}) {
+    if (data_->warning[w].number > 0) {
+      diverged = true;
+      data_->warning[w].number = 0;
+    }
+  }
+  if (diverged) {
+    reward_ = 0;
+    discount_ = 0.0;
+    done_ = true;
+  } else if (++elapsed_step_ >= max_episode_steps_) {
     discount_ = 1.0;
     done_ = true;
   } else if (TaskShouldTerminateEpisode()) {
