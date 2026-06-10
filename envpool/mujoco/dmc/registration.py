@@ -90,13 +90,15 @@ for domain, task, max_episode_steps in dmc_mujoco_envs:
 # 2 * team_size BoxHead players. time_limit 45s / control 0.025s -> 1800 steps.
 dmc_soccer_envs = [
     ("boxhead", 1),
+    ("boxhead", 2),
     ("ant", 1),
     ("humanoid", 1),
 ]
 for walker, team_size in dmc_soccer_envs:
     walker_name = walker[:1].upper() + walker[1:]
+    suffix = "" if team_size == 1 else f"{team_size}v{team_size}"
     register(
-        task_id=f"{walker_name}Soccer-v1",
+        task_id=f"{walker_name}Soccer{suffix}-v1",
         import_path="envpool.mujoco.dmc",
         spec_cls=f"Dmc{walker_name}SoccerEnvSpec",
         dm_cls=f"Dmc{walker_name}SoccerDMEnvPool",
