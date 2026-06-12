@@ -76,7 +76,10 @@ copy_to_directory(
 
 copy_to_directory(
     name = "gen_mujoco_dmc_xml",
-    srcs = ["@mujoco_dmc_xml"] + glob(["dmc/soccer_assets/*.xml"]),
+    srcs = ["@mujoco_dmc_xml"] + glob([
+        "dmc/soccer_assets/*.xml",
+        "dmc/sumo_assets/*.xml",
+    ]),
     out = "assets_dmc",
     strip_prefix = "suite/",
 )
@@ -207,6 +210,7 @@ cc_library(
         "dmc/reacher.h",
         "dmc/soccer.h",
         "dmc/stacker.h",
+        "dmc/sumo.h",
         "dmc/swimmer.h",
         "dmc/utils.h",
         "dmc/walker.h",
@@ -1030,6 +1034,19 @@ py_test(
     name = "mujoco_dmc_soccer_deterministic_test",
     size = "enormous",
     srcs = ["dmc/mujoco_dmc_soccer_deterministic_test.py"],
+    imports = ["../.."],
+    deps = [
+        ":mujoco_dmc",
+        ":mujoco_dmc_registration",
+        requirement("numpy"),
+        requirement("absl-py"),
+    ],
+)
+
+py_test(
+    name = "mujoco_dmc_sumo_test",
+    size = "enormous",
+    srcs = ["dmc/mujoco_dmc_sumo_test.py"],
     imports = ["../.."],
     deps = [
         ":mujoco_dmc",

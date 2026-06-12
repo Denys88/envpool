@@ -1,0 +1,144 @@
+<mujoco model="ant_sumo">
+  <!-- Two-ant sumo arena, ported from TimeChamber's MA_Ant_Sumo (IsaacGym).
+       Geometry is nv_ant.xml; control is PD position drive (IsaacGym
+       DOF_MODE_POS with stiffness 85 / damping 2), so joints use damping 0
+       and <position kp=85 kv=2> actuators instead of the torque motors that
+       IsaacGym ignores. Physics dt 1/120 x 2 substeps = 60 Hz control.
+       The sumo ring (radius 3) is virtual; the disc geom is decorative. -->
+  <compiler inertiafromgeom="true" angle="degree"/>
+  <option timestep="0.008333" iterations="50" tolerance="1e-10" solver="Newton" jacobian="dense" cone="pyramidal"/>
+  <size nconmax="200" njmax="800" nstack="40000"/>
+
+  <default>
+    <joint armature="0.01" damping="0" limited="true"/>
+    <geom condim="3" density="5.0" friction="1.5 0.1 0.1" margin="0.01"/>
+    <!-- forcerange mirrors IsaacGym's effort limit (nv_ant motor gear=15):
+         PhysX clamps PD torque to the DOF effort; unbounded MuJoCo position
+         actuators would spike huge torques in collisions (and blow up the
+         quadratic action-cost reward term). -->
+    <position kp="85" kv="2" ctrlrange="-1 1" ctrllimited="true" forcerange="-15 15" forcelimited="true"/>
+  </default>
+
+  <visual>
+    <map force="0.1" zfar="30"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <quality shadowsize="2048"/>
+    <global offwidth="800" offheight="800"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="512"/>
+    <texture name="texplane" type="2d" builtin="checker" rgb1=".2 .3 .4" rgb2=".1 0.15 0.2" width="512" height="512" mark="cross" markrgb=".8 .8 .8"/>
+    <material name="matplane" reflectance="0.3" texture="texplane" texrepeat="1 1" texuniform="true"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" pos="0 0 0" size="0 0 .25" type="plane" material="matplane" condim="3"/>
+    <!-- decorative ring marker (no collision) -->
+    <geom name="ring_marker" type="cylinder" pos="0 0 0.006" size="3.0 0.005"
+          contype="0" conaffinity="0" rgba="0.8 0.1 0.1 0.35" group="1"/>
+    <light directional="true" diffuse=".7 .7 .7" specular="0.2 0.2 0.2" pos="0 0 6" dir="0 0 -1" castshadow="false"/>
+
+    <body name="ant0/torso" pos="-2 0 1.0">
+      <freejoint name="ant0/root"/>
+      <camera name="ant0/track" mode="trackcom" pos="0 -5 4" xyaxes="1 0 0 0 0.6 0.8"/>
+      <geom name="ant0/torso_geom" pos="0 0 0" size="0.25" type="sphere" rgba="0.97 0.38 0.06 1"/>
+      <geom fromto="0.0 0.0 0.0 0.2 0.2 0.0" name="ant0/aux_1_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+      <geom fromto="0.0 0.0 0.0 -0.2 0.2 0.0" name="ant0/aux_2_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+      <geom fromto="0.0 0.0 0.0 -0.2 -0.2 0.0" name="ant0/aux_3_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+      <geom fromto="0.0 0.0 0.0 0.2 -0.2 0.0" name="ant0/aux_4_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+      <body name="ant0/front_left_leg" pos="0.2 0.2 0">
+        <joint axis="0 0 1" name="ant0/hip_1" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 0.2 0.2 0.0" name="ant0/left_leg_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        <body pos="0.2 0.2 0" name="ant0/front_left_foot">
+          <joint axis="-1 1 0" name="ant0/ankle_1" pos="0 0 0" range="30 100" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 0.4 0.4 0.0" name="ant0/left_ankle_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        </body>
+      </body>
+      <body name="ant0/front_right_leg" pos="-0.2 0.2 0">
+        <joint axis="0 0 1" name="ant0/hip_2" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 -0.2 0.2 0.0" name="ant0/right_leg_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        <body pos="-0.2 0.2 0" name="ant0/front_right_foot">
+          <joint axis="1 1 0" name="ant0/ankle_2" pos="0 0 0" range="-100 -30" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 -0.4 0.4 0.0" name="ant0/right_ankle_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        </body>
+      </body>
+      <body name="ant0/left_back_leg" pos="-0.2 -0.2 0">
+        <joint axis="0 0 1" name="ant0/hip_3" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 -0.2 -0.2 0.0" name="ant0/back_leg_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        <body pos="-0.2 -0.2 0" name="ant0/left_back_foot">
+          <joint axis="-1 1 0" name="ant0/ankle_3" pos="0 0 0" range="-100 -30" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 -0.4 -0.4 0.0" name="ant0/third_ankle_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        </body>
+      </body>
+      <body name="ant0/right_back_leg" pos="0.2 -0.2 0">
+        <joint axis="0 0 1" name="ant0/hip_4" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 0.2 -0.2 0.0" name="ant0/rightback_leg_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        <body pos="0.2 -0.2 0" name="ant0/right_back_foot">
+          <joint axis="1 1 0" name="ant0/ankle_4" pos="0 0 0" range="30 100" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 0.4 -0.4 0.0" name="ant0/fourth_ankle_geom" size="0.08" type="capsule" rgba="0.97 0.38 0.06 1"/>
+        </body>
+      </body>
+    </body>
+
+    <body name="ant1/torso" pos="2 0 1.0">
+      <freejoint name="ant1/root"/>
+      <geom name="ant1/torso_geom" pos="0 0 0" size="0.25" type="sphere" rgba="0.11 0.42 0.92 1"/>
+      <geom fromto="0.0 0.0 0.0 0.2 0.2 0.0" name="ant1/aux_1_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+      <geom fromto="0.0 0.0 0.0 -0.2 0.2 0.0" name="ant1/aux_2_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+      <geom fromto="0.0 0.0 0.0 -0.2 -0.2 0.0" name="ant1/aux_3_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+      <geom fromto="0.0 0.0 0.0 0.2 -0.2 0.0" name="ant1/aux_4_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+      <body name="ant1/front_left_leg" pos="0.2 0.2 0">
+        <joint axis="0 0 1" name="ant1/hip_1" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 0.2 0.2 0.0" name="ant1/left_leg_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        <body pos="0.2 0.2 0" name="ant1/front_left_foot">
+          <joint axis="-1 1 0" name="ant1/ankle_1" pos="0 0 0" range="30 100" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 0.4 0.4 0.0" name="ant1/left_ankle_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        </body>
+      </body>
+      <body name="ant1/front_right_leg" pos="-0.2 0.2 0">
+        <joint axis="0 0 1" name="ant1/hip_2" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 -0.2 0.2 0.0" name="ant1/right_leg_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        <body pos="-0.2 0.2 0" name="ant1/front_right_foot">
+          <joint axis="1 1 0" name="ant1/ankle_2" pos="0 0 0" range="-100 -30" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 -0.4 0.4 0.0" name="ant1/right_ankle_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        </body>
+      </body>
+      <body name="ant1/left_back_leg" pos="-0.2 -0.2 0">
+        <joint axis="0 0 1" name="ant1/hip_3" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 -0.2 -0.2 0.0" name="ant1/back_leg_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        <body pos="-0.2 -0.2 0" name="ant1/left_back_foot">
+          <joint axis="-1 1 0" name="ant1/ankle_3" pos="0 0 0" range="-100 -30" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 -0.4 -0.4 0.0" name="ant1/third_ankle_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        </body>
+      </body>
+      <body name="ant1/right_back_leg" pos="0.2 -0.2 0">
+        <joint axis="0 0 1" name="ant1/hip_4" pos="0 0 0" range="-40 40" type="hinge"/>
+        <geom fromto="0.0 0.0 0.0 0.2 -0.2 0.0" name="ant1/rightback_leg_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        <body pos="0.2 -0.2 0" name="ant1/right_back_foot">
+          <joint axis="1 1 0" name="ant1/ankle_4" pos="0 0 0" range="30 100" type="hinge"/>
+          <geom fromto="0.0 0.0 0.0 0.4 -0.4 0.0" name="ant1/fourth_ankle_geom" size="0.08" type="capsule" rgba="0.11 0.42 0.92 1"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="ant0/hip_1" joint="ant0/hip_1"/>
+    <position name="ant0/ankle_1" joint="ant0/ankle_1"/>
+    <position name="ant0/hip_2" joint="ant0/hip_2"/>
+    <position name="ant0/ankle_2" joint="ant0/ankle_2"/>
+    <position name="ant0/hip_3" joint="ant0/hip_3"/>
+    <position name="ant0/ankle_3" joint="ant0/ankle_3"/>
+    <position name="ant0/hip_4" joint="ant0/hip_4"/>
+    <position name="ant0/ankle_4" joint="ant0/ankle_4"/>
+    <position name="ant1/hip_1" joint="ant1/hip_1"/>
+    <position name="ant1/ankle_1" joint="ant1/ankle_1"/>
+    <position name="ant1/hip_2" joint="ant1/hip_2"/>
+    <position name="ant1/ankle_2" joint="ant1/ankle_2"/>
+    <position name="ant1/hip_3" joint="ant1/hip_3"/>
+    <position name="ant1/ankle_3" joint="ant1/ankle_3"/>
+    <position name="ant1/hip_4" joint="ant1/hip_4"/>
+    <position name="ant1/ankle_4" joint="ant1/ankle_4"/>
+  </actuator>
+</mujoco>

@@ -108,3 +108,16 @@ for walker, team_size in dmc_soccer_envs:
         max_episode_steps=1800,
         base_path=_DMC_BASE_PATH,
     )
+
+# TimeChamber-style two-ant sumo (multi-agent, 2 players per env);
+# 60 Hz control, 1000-step episodes like MA_Ant_Sumo
+register(
+    task_id="AntSumo-v1",
+    import_path="envpool.mujoco.dmc",
+    spec_cls="DmcAntSumoEnvSpec",
+    dm_cls="DmcAntSumoDMEnvPool",
+    gymnasium_cls="DmcAntSumoGymnasiumEnvPool",
+    task_name="sumo",
+    max_episode_steps=1000,
+    base_path=_DMC_BASE_PATH,
+)

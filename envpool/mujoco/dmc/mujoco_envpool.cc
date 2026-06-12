@@ -31,6 +31,7 @@
 #include "envpool/mujoco/dmc/reacher.h"
 #include "envpool/mujoco/dmc/soccer.h"
 #include "envpool/mujoco/dmc/stacker.h"
+#include "envpool/mujoco/dmc/sumo.h"
 #include "envpool/mujoco/dmc/swimmer.h"
 #include "envpool/mujoco/dmc/walker.h"
 
@@ -125,6 +126,9 @@ using DmcAntSoccerEnvPool = PyEnvPool<mujoco_dmc::SoccerAntEnvPool>;
 using DmcHumanoidSoccerEnvSpec = PyEnvSpec<mujoco_dmc::SoccerHumanoidEnvSpec>;
 using DmcHumanoidSoccerEnvPool = PyEnvPool<mujoco_dmc::SoccerHumanoidEnvPool>;
 
+using DmcAntSumoEnvSpec = PyEnvSpec<mujoco_dmc::SumoEnvSpec>;
+using DmcAntSumoEnvPool = PyEnvPool<mujoco_dmc::SumoEnvPool>;
+
 using DmcStackerEnvSpec = PyEnvSpec<mujoco_dmc::StackerEnvSpec>;
 using DmcStackerEnvPool = PyEnvPool<mujoco_dmc::StackerEnvPool>;
 using DmcStackerPixelEnvSpec = PyEnvSpec<mujoco_dmc::StackerPixelEnvSpec>;
@@ -176,6 +180,7 @@ PYBIND11_MODULE(mujoco_dmc_envpool, m) {
   REGISTER(m, DmcBoxheadSoccerEnvSpec, DmcBoxheadSoccerEnvPool)
   REGISTER(m, DmcAntSoccerEnvSpec, DmcAntSoccerEnvPool)
   REGISTER(m, DmcHumanoidSoccerEnvSpec, DmcHumanoidSoccerEnvPool)
+  REGISTER(m, DmcAntSumoEnvSpec, DmcAntSumoEnvPool)
   REGISTER(m, DmcStackerEnvSpec, DmcStackerEnvPool)
   REGISTER(m, DmcStackerPixelEnvSpec, DmcStackerPixelEnvPool)
   REGISTER(m, DmcSwimmerEnvSpec, DmcSwimmerEnvPool)
